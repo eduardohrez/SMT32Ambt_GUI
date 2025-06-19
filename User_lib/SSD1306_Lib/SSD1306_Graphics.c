@@ -6,8 +6,10 @@
  */
 
 
+#include "SSD1306_Graphics.h"
 #include "main.h"
 #include "GLB_User_Defines.h"
+#include "SSD1306_IMG_CNG.h"
 
 /*Defines*/
 #define SSD1306_X_Size	((uint8_t )127)
@@ -28,7 +30,7 @@ SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cor
 }
 
 
-bool SSD1306_GrapicsGenerateLine(SSD1306_General_Cords DefinedCord)
+static bool SSD1306_GrapicsGenerateLine(SSD1306_General_Cords DefinedCord)
 {
 	int16_t NumberStep = (DefinedCord.Y_End - DefinedCord.Y_Start) ;
 	int32_t Slope = PRJ_u8_ZERO;
