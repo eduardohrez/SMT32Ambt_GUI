@@ -43,5 +43,5 @@ static bool SSD1306_GrapicsGenerateLine(SSD1306_General_Cords DefinedCord)
 
 	Y_Resukts = (Slope * (axis_X - (DefinedCord.X_Start))) - DefinedCord.Y_End ; /*TODO check this*/
 
-
+return PRJ_b_TRUE;
 }
