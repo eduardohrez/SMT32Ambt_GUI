@@ -31,6 +31,7 @@
 #include "DS3231_comm.h"
 #include "AMG8833_COM.h"
 #include "ATH20_Lib.h"
+#include "PCF8563.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -70,6 +71,7 @@ const osThreadAttr_t Task_1_attributes = {
 /* USER CODE BEGIN PV */
 uint16_t Counter_Blink;
 uint16_t Counter_TASK1;
+uint16_t ClockReqCount;
 uint8_t Counter_WaitInit;
 bool	configAMG8833;
 
@@ -100,8 +102,9 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-	Counter_Blink = 0;
-	Counter_TASK1 = 0;
+	Counter_Blink = PRJ_u8_ZERO;
+	Counter_TASK1 = PRJ_u8_ZERO;
+	ClockReqCount = PRJ_u8_ZERO;
 	Counter_WaitInit = 0;
 	configAMG8833 = PRJ_b_FALSE;
 
@@ -143,7 +146,7 @@ int main(void)
   SSD13_Init();
   /*Init AMG8833*/
   //Init_AMG8833_Comm();
-
+  PCF8563_Init();
 
   /*INIT SSD13 LIB IMG CONF*/
   Errorstat = Init_SSD1306IMG_CNF(SSD1306_IMG_CNF_DEFAULT,NULL);
@@ -159,9 +162,11 @@ int main(void)
   SSD1306_IMG_Clear_LCD();
   //DS3231_Test(); /*No used for the moment */
   //Init_Conf_AMG8833(PRJ_b_TRUE,NULL,0);
-
+  /*Test mememory*/
   MemHandleInit();
   MemHandleTest();
+  /*Test PCF8563*/
+  PCF8563_Testfunct();
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -397,7 +402,7 @@ void StartDefaultTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-	  ATH20_Run();
+	  //ATH20_Run(); todo check this
 	  if(Counter_TASK1 >= 1000)
 	  {
 		  //Run_AMG8833();
@@ -407,6 +412,12 @@ void StartDefaultTask(void *argument)
 		  Counter_TASK1++;
 	  }
 
+	  if(ClockReqCount > 1000)
+	  {
+		  PCF8563_TriggerTime();
+		  ClockReqCount = 0;
+	  }
+	  ClockReqCount++;
     osDelay(1);
   }
   /* USER CODE END 5 */

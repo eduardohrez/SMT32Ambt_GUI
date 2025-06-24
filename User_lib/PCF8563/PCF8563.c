@@ -18,7 +18,7 @@
 #define PCF8563_Hour_Mask				((uint8_t)0x3F) /*4*/
 #define PCF8563_Days_Mask				((uint8_t)0x3F) /*5*/
 #define PCF8563_WeekDays_Mask			((uint8_t)0x07) /*6*/
-#define PCF8563_Century_Mask			((uint8_t)0x9F) /*7*/
+#define PCF8563_CenturyMonths_Mask		((uint8_t)0x9F) /*7*/
 #define PCF8563_Years_Mask				((uint8_t)0xFF) /*8*/
 #define PCF8563_MinuteAlam_Mask			((uint8_t)0xFF) /*9*/
 #define PCF8563_HourAlam_Mask			((uint8_t)0xBF) /*A*/
@@ -28,6 +28,35 @@
 #define PCF8563_TimerControl_Mask		((uint8_t)0x81) /*E*/
 #define PCF8563_Timer_Mask				((uint8_t)0xFF) /*F*/
 
+/*CMD*/
+#define PCF8563_ControlStatus1_CMD		((uint8_t)0) /*0*/
+#define PCF8563_ControlStatus2_CMD		((uint8_t)1) /*1*/
+#define PCF8563_VLSeconds_CMD			((uint8_t)2) /*2*/
+#define PCF8563_Minutes_CMD				((uint8_t)3) /*3*/
+#define PCF8563_Hour_CMD				((uint8_t)4) /*4*/
+#define PCF8563_Days_CMD				((uint8_t)5) /*5*/
+#define PCF8563_WeekDays_CMD			((uint8_t)6) /*6*/
+#define PCF8563_CenturyMonths_CMD		((uint8_t)7) /*7*/
+#define PCF8563_Years_CMD				((uint8_t)8) /*8*/
+#define PCF8563_MinuteAlam_CMD			((uint8_t)9) /*9*/
+#define PCF8563_HourAlam_CMD			((uint8_t)10) /*A*/
+#define PCF8563_DayAlam_CMD				((uint8_t)11) /*B*/
+#define PCF8563_WeekDaysAlarm_CMD		((uint8_t)12) /*C*/
+#define PCF8563_CLKOUTControl_CMD		((uint8_t)13) /*D*/
+#define PCF8563_TimerControl_CMD		((uint8_t)14) /*E*/
+#define PCF8563_Timer_CMD				((uint8_t)15) /*F*/
+
+/*Mask Get Values*/
+#define PCF8563_MaskSeconds				((uint8_t)0x7F)
+#define PCF8563_MaskUSeconds			((uint8_t)0x0F) /*Unit for seconds*/
+#define PCF8563_MaskTSeconds			((uint8_t)0x70) /*ten place for seconds*/
+/*Minutes*/
+#define PCF8563_MaskUMinutes			((uint8_t)0x0F) /*Unit for Minutes*/
+#define PCF8563_MaskTMinutes			((uint8_t)0x70) /*ten place for Minutes*/
+
+
+#define PCF8563_MaskMonth				((uint8_t)0x1F)
+#define PCF8563_MaskCentury				((uint8_t)0x80)
 /*implement structures*/
 
 
@@ -43,7 +72,7 @@ const uint8_t PCF8563_CheckCommandMask[] =
 		 PCF8563_Hour_Mask,				/*4*/
 		 PCF8563_Days_Mask,				/*5*/
 		 PCF8563_WeekDays_Mask,			/*6*/
-		 PCF8563_Century_Mask,			/*7*/
+		 PCF8563_CenturyMonths_Mask,	/*7*/
 		 PCF8563_Years_Mask,			/*8*/
 		 PCF8563_MinuteAlam_Mask,		/*9*/
 		 PCF8563_HourAlam_Mask,			/*A*/
@@ -141,50 +170,68 @@ void PCF8563_Init(void)
 
 void GetSeconds(void)
 {
-	PCF8563ReadComand(PCF8563_CheckCommandMask[PCF8563_VLSeconds_Mask],&PCF8563Time.Seconds);
+	PCF8563ReadComand(PCF8563_VLSeconds_CMD,&PCF8563Time.Seconds);
 }
 
 void GetMinutes(void)
 {
-	PCF8563ReadComand(PCF8563_CheckCommandMask[PCF8563_VLSeconds_Mask],&PCF8563Time.Minutes);
+	PCF8563ReadComand(PCF8563_Minutes_CMD,&PCF8563Time.Minutes);
 }
 
 void GetHour(void)
 {
-	PCF8563ReadComand(PCF8563_CheckCommandMask[PCF8563_VLSeconds_Mask],&PCF8563Time.Hour);
+	PCF8563ReadComand(PCF8563_Hour_CMD,&PCF8563Time.Hour);
 }
 
 void GetDays(void)
 {
-	PCF8563ReadComand(PCF8563_CheckCommandMask[PCF8563_VLSeconds_Mask],&PCF8563Time.Days);
+	PCF8563ReadComand(PCF8563_Days_CMD,&PCF8563Time.Days);
 }
 
 void GetWeek(void)
 {
-	PCF8563ReadComand(PCF8563_CheckCommandMask[PCF8563_VLSeconds_Mask],&PCF8563Time.WeekDay);
+	PCF8563ReadComand(PCF8563_WeekDays_CMD,&PCF8563Time.WeekDay);
 }
 
 void GetMonth(void)
 {
-	PCF8563ReadComand(PCF8563_CheckCommandMask[PCF8563_VLSeconds_Mask],&PCF8563Time.Month);
+	PCF8563ReadComand(PCF8563_CenturyMonths_CMD,&PCF8563Time.Month);
 }
 
 void GetCentury(void)
 {
-	PCF8563ReadComand(PCF8563_CheckCommandMask[PCF8563_VLSeconds_Mask],&PCF8563Time.Century);
+	PCF8563ReadComand(PCF8563_CenturyMonths_CMD,&PCF8563Time.Century);
 }
 
 void GetYears(void)
 {
-	PCF8563ReadComand(PCF8563_CheckCommandMask[PCF8563_VLSeconds_Mask],&PCF8563Time.Years);
+	PCF8563ReadComand(PCF8563_Years_CMD,&PCF8563Time.Years);
 }
 
 void PCF8563_Testfunct(void)
 {
-	GetSeconds();
-	GetMinutes();
-	GetHour();
-	GetDays();
-	GetMonth();
-	GetYears();
+	uint8_t Buffer[7];
+//	GetSeconds();
+//	GetMinutes();
+//	GetHour();
+//	GetDays();
+//	GetMonth();
+//	GetYears();
+	PCF8563ContinueRead(PCF8563_VLSeconds_CMD,Buffer,7);
+}
+
+void PCF8563_TriggerTime(void)
+{
+	uint8_t Buffer[(PCF8563_Years_CMD - PCF8563_VLSeconds_CMD) +1 ];
+	PCF8563ContinueRead(PCF8563_VLSeconds_CMD,Buffer,GLB_Usr_Array_Size_uint8(Buffer));
+
+	PCF8563Time.Seconds = ( ( (Buffer[0] & PCF8563_MaskTSeconds) >> 4 ) *10 ) + ( (Buffer[0] & PCF8563_MaskUSeconds) ) ;
+	PCF8563Time.Minutes = ( (((Buffer[1] & PCF8563_MaskTMinutes) >> 4) *10) +   (Buffer[1] & PCF8563_MaskUMinutes) );
+	PCF8563Time.Hour	= (Buffer[2] & PCF8563_Hour_Mask);
+	PCF8563Time.Days	= (Buffer[3] & PCF8563_Days_Mask);
+	PCF8563Time.WeekDay = (Buffer[4] & PCF8563_WeekDays_Mask);
+	PCF8563Time.Month	= (Buffer[5] & PCF8563_MaskMonth);
+	PCF8563Time.Century = (Buffer[5] & PCF8563_MaskCentury);
+	PCF8563Time.Years   = (Buffer[6] & PCF8563_Years_Mask);
+
 }
