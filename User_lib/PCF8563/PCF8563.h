@@ -28,7 +28,9 @@ void PCF8563_Init(void);
 void PCF8563_Task(void);
 
 void PCF8563_TriggerTime(void);
+void PCF8563_WriteTime(PCF8563TimeDefines TimeToWrite); /*Write Time*/
 
 void PCF8563_Testfunct(void);
+
 
 #endif /* PCF8563_PCF8563_H_ */

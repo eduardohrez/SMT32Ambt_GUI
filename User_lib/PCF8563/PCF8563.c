@@ -220,6 +220,15 @@ void PCF8563_Testfunct(void)
 	PCF8563ContinueRead(PCF8563_VLSeconds_CMD,Buffer,7);
 }
 
+void PCF8563_WriteTime(PCF8563TimeDefines TimeToWrite)
+{
+	PCF8563TimeDefines WriteTime;
+	/*Process seconds*/
+	WriteTime.Seconds = ( ((TimeToWrite.Seconds/10) << 4) || (TimeToWrite.Seconds%10)  );
+	WriteTime.Seconds = ( ((TimeToWrite.Minutes/10) << 4) || (TimeToWrite.Minutes%10)  );
+
+}
+
 void PCF8563_TriggerTime(void)
 {
 	uint8_t Buffer[(PCF8563_Years_CMD - PCF8563_VLSeconds_CMD) +1 ];
