@@ -233,7 +233,13 @@ void PCF8563_WriteTime(PCF8563TimeDefines TimeToWrite)
 	WriteTime.Years = ((TimeToWrite.Years/10) << 4) || (TimeToWrite.Years%10);
 
 	PCF8563WriteComand(PCF8563_VLSeconds_CMD,WriteTime.Seconds);
-	PCF8563WriteComand(PCF8563_VLSeconds_CMD,WriteTime.Seconds);
+	PCF8563WriteComand(PCF8563_Minutes_CMD,WriteTime.Minutes);
+	PCF8563WriteComand(PCF8563_Hour_CMD,WriteTime.Hour);
+	PCF8563WriteComand(PCF8563_Days_CMD,WriteTime.Days);
+	PCF8563WriteComand(PCF8563_WeekDays_CMD,WriteTime.WeekDay);
+	PCF8563WriteComand(PCF8563_CenturyMonths_CMD,WriteTime.Century);
+	PCF8563WriteComand(PCF8563_Years_CMD,WriteTime.Years);
+
 }
 
 void PCF8563_TriggerTime(void)
