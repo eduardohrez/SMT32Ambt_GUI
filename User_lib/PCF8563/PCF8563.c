@@ -224,13 +224,13 @@ void PCF8563_WriteTime(PCF8563TimeDefines TimeToWrite)
 {
 	PCF8563TimeDefines WriteTime;
 	/*Process seconds*/
-	WriteTime.Seconds = ( ((TimeToWrite.Seconds/10) << 4) || (TimeToWrite.Seconds%10) );
-	WriteTime.Minutes = ( ((TimeToWrite.Minutes/10) << 4) || (TimeToWrite.Minutes%10) );
-	WriteTime.Hour = 	((TimeToWrite.Hour/10) << 4) || (TimeToWrite.Hour%10);
-	WriteTime.Days =  	((TimeToWrite.Days/10) << 4) || (TimeToWrite.Days%10);
+	WriteTime.Seconds = ( (((uint8_t)(TimeToWrite.Seconds/10)) << 4)  | (TimeToWrite.Seconds%10) );
+	WriteTime.Minutes = ( (((uint8_t)(TimeToWrite.Minutes/10)) << 4) | (TimeToWrite.Minutes%10) );
+	WriteTime.Hour = 	(((uint8_t)(TimeToWrite.Hour/10)) << 4) | (TimeToWrite.Hour%10);
+	WriteTime.Days =  	(((uint8_t)(TimeToWrite.Days/10)) << 4) | (TimeToWrite.Days%10);
 	WriteTime.WeekDay = TimeToWrite.WeekDay;
-	WriteTime.Century = ((TimeToWrite.Century & 0x01) << 7) || ((TimeToWrite.Month/10) << 4) || (TimeToWrite.Days%10) ;
-	WriteTime.Years = 	((TimeToWrite.Years/10) << 4) || (TimeToWrite.Years%10);
+	WriteTime.Century = (((uint8_t)(TimeToWrite.Century & 0x01)) << 7) | ((TimeToWrite.Month/10) << 4) || (TimeToWrite.Days%10) ;
+	WriteTime.Years = 	(((uint8_t)(TimeToWrite.Years/10)) << 4) | (TimeToWrite.Years%10);
 
 	PCF8563WriteComand(PCF8563_VLSeconds_CMD,WriteTime.Seconds);
 	PCF8563WriteComand(PCF8563_Minutes_CMD,	WriteTime.Minutes);
