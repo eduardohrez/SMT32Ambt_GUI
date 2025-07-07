@@ -23,6 +23,18 @@ bool Sync_uart_ReadyToWrite;
 const char Sync_uart_St_Pattern[]  = "TS";
 const char Sync_uart_End_Pattern[] = ":";
 
+/*Tables */
+uint8_t* Sync_uart_TableValues[] =
+{
+		&Sync_uart_GetTime.Seconds,
+		&Sync_uart_GetTime.Minutes,
+		&Sync_uart_GetTime.Days,
+		&Sync_uart_GetTime.WeekDay,
+		&Sync_uart_GetTime.Month,
+		&Sync_uart_GetTime.Years
+
+};
+
 
 static bool Sync_uart_ReciveData(void);
 
@@ -53,6 +65,7 @@ extern void Sync_uart_Callback(uint8_t *buffer,uint32_t Len)
 			if(IndexPattern >= 2)
 			{
 				/*Check which is the value*/
+
 
 				IndexPattern = PRJ_u8_ZERO;
 			}
