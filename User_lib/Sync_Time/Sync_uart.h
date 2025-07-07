@@ -10,4 +10,8 @@
 
 #include "main.h"
 
+
+extern void Sync_uart_Init(void);
+extern void Sync_uart_Run(void);
+extern void Sync_uart_Callback(uint8_t *buffer,uint32_t Len);
 #endif /* SYNC_TIME_SYNC_UART_H_ */

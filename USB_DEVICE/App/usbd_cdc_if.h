@@ -108,7 +108,8 @@ extern USBD_CDC_ItfTypeDef USBD_Interface_fops_FS;
 uint8_t CDC_Transmit_FS(uint8_t* Buf, uint16_t Len);
 
 /* USER CODE BEGIN EXPORTED_FUNCTIONS */
-
+extern void USBD_CDC_User_GetBufferData(uint8_t* Buf, uint16_t *Len);
+extern void USBD_CDC_User_ExistData(uint16_t *Len);
 /* USER CODE END EXPORTED_FUNCTIONS */
 
 /**

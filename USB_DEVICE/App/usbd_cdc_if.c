@@ -260,10 +260,12 @@ static int8_t CDC_Control_FS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
   */
 static int8_t CDC_Receive_FS(uint8_t* Buf, uint32_t *Len)
 {
+	(void)Len;
   /* USER CODE BEGIN 6 */
-  USBD_CDC_SetRxBuffer(&hUsbDeviceFS, &Buf[0]);
-  USBD_CDC_ReceivePacket(&hUsbDeviceFS);
-  return (USBD_OK);
+	USBD_CDC_SetRxBuffer(&hUsbDeviceFS, &Buf[0]); /*No used because is already set the buffer in the init*/
+	USBD_CDC_ReceivePacket(&hUsbDeviceFS);
+	Buf = UserRxBufferFS;
+	return (USBD_OK);
   /* USER CODE END 6 */
 }
 
@@ -316,7 +318,15 @@ static int8_t CDC_TransmitCplt_FS(uint8_t *Buf, uint32_t *Len, uint8_t epnum)
 }
 
 /* USER CODE BEGIN PRIVATE_FUNCTIONS_IMPLEMENTATION */
+void USBD_CDC_User_ExistData(uint16_t *Len)
+{
+	*Len = hUsbDeviceFS.ep0_data_len;
+}
 
+USBD_CDC_User_GetBufferData(uint8_t* Buf, uint16_t *Len)
+{
+	CDC_Receive_FS(Buf,Len);
+}
 /* USER CODE END PRIVATE_FUNCTIONS_IMPLEMENTATION */
 
 /**

@@ -33,6 +33,7 @@
 #include "AMG8833_COM.h"
 #include "ATH20_Lib.h"
 #include "PCF8563.h"
+#include "Sync_uart.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -422,6 +423,7 @@ void StartDefaultTask(void *argument)
 		  ClockReqCount = 0;
 	  }
 	  ClockReqCount++;
+	  Sync_uart_Run();
     osDelay(1);
   }
   /* USER CODE END 5 */
