@@ -26,17 +26,20 @@ const char Sync_uart_End_Pattern[] = ":";
 /*Tables */
 uint8_t* Sync_uart_TableValues[] =
 {
-		&Sync_uart_GetTime.Seconds,
-		&Sync_uart_GetTime.Minutes,
-		&Sync_uart_GetTime.Days,
-		&Sync_uart_GetTime.WeekDay,
-		&Sync_uart_GetTime.Month,
-		&Sync_uart_GetTime.Years
+		&Sync_uart_GetTime.Seconds,	/*0*/
+		&Sync_uart_GetTime.Minutes,	/*1*/
+		&Sync_uart_GetTime.Days,	/*2*/
+		&Sync_uart_GetTime.WeekDay,	/*3*/
+		&Sync_uart_GetTime.Month,	/*4*/
+		&Sync_uart_GetTime.Years	/*5*/
 
 };
 
 
 static bool Sync_uart_ReciveData(void);
+static uint8_t Sync_uart_StoreData(uint8_t *Buffer, uint8_t len);
+
+/*Implemented functions */
 
 extern void Sync_uart_Init(void)
 {
@@ -77,6 +80,38 @@ extern void Sync_uart_Callback(uint8_t *buffer,uint32_t Len)
 	}
 }
 
+uint8_t Sync_uart_StoreData(uint8_t *Buffer, uint8_t len)
+{
+	uint8_t Index;
+	uint8_t TypeData = Buffer[0];	/*Buffer for extract the data*/
+	uint8_t BufferDataGet[4];
+	uint8_t RetIndex = PRJ_u8_ONE;
+	uint32_t ValueData = PRJ_u8_ZERO;
+
+	Buffer++;
+
+	for (Index = PRJ_u8_ZERO; Index < len; Index++)
+	{
+		if(  ((char)Buffer[Index]) == ':' )
+		{
+			break;
+		}
+		else
+		{
+			BufferDataGet[Index] = Buffer[Index];
+		}
+	}
+	if(len < 4)
+	{
+		ValueData =  (uint32_t)BufferDataGet;
+		if(ValueData < PRJ_u8_ONES)
+		{
+			*Sync_uart_TableValues[TypeData] =  ValueData;
+		}
+	}
+	RetIndex = RetIndex + Index;
+
+}
 
 static bool Sync_uart_ReciveData(void)
 {
