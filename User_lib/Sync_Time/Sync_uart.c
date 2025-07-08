@@ -68,7 +68,7 @@ extern void Sync_uart_Callback(uint8_t *buffer,uint32_t Len)
 			if(IndexPattern >= 2)
 			{
 				/*Check which is the value*/
-
+				Index = Index + Sync_uart_StoreData(&buffer[Index], (Len - Index));
 
 				IndexPattern = PRJ_u8_ZERO;
 			}
@@ -76,6 +76,10 @@ extern void Sync_uart_Callback(uint8_t *buffer,uint32_t Len)
 			{
 				IndexPattern++;
 			}
+		}
+		else
+		{
+			IndexPattern = PRJ_u8_ZERO;
 		}
 	}
 }
@@ -111,6 +115,7 @@ uint8_t Sync_uart_StoreData(uint8_t *Buffer, uint8_t len)
 	}
 	RetIndex = RetIndex + Index;
 
+	return RetIndex;
 }
 
 static bool Sync_uart_ReciveData(void)
