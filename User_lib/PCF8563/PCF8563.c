@@ -229,8 +229,8 @@ void PCF8563_WriteTime(PCF8563TimeDefines TimeToWrite)
 	WriteTime.Hour = 	(((uint8_t)(TimeToWrite.Hour/10)) << 4) | (TimeToWrite.Hour%10);
 	WriteTime.Days =  	(((uint8_t)(TimeToWrite.Days/10)) << 4) | (TimeToWrite.Days%10);
 	WriteTime.WeekDay = TimeToWrite.WeekDay;
-	WriteTime.Century = (((uint8_t)(TimeToWrite.Century & 0x01)) << 7) | ((TimeToWrite.Month/10) << 4) || (TimeToWrite.Days%10) ;
-	WriteTime.Years = 	(((uint8_t)(TimeToWrite.Years/10)) << 4) | (TimeToWrite.Years%10);
+	WriteTime.Century = (((uint8_t)(TimeToWrite.Century & 0x01)) << 7) | (TimeToWrite.Month) ;
+	WriteTime.Years = 	TimeToWrite.Years;
 
 	PCF8563WriteComand(PCF8563_VLSeconds_CMD,WriteTime.Seconds);
 	PCF8563WriteComand(PCF8563_Minutes_CMD,	WriteTime.Minutes);
@@ -249,8 +249,8 @@ void PCF8563_TriggerTime(void)
 
 	PCF8563Time.Seconds = ( ( (Buffer[0] & PCF8563_MaskTSeconds) >> 4 ) *10 ) + ( (Buffer[0] & PCF8563_MaskUSeconds) ) ;
 	PCF8563Time.Minutes = ( (((Buffer[1] & PCF8563_MaskTMinutes) >> 4) *10) +   (Buffer[1] & PCF8563_MaskUMinutes) );
-	PCF8563Time.Hour	= (Buffer[2] & PCF8563_Hour_Mask);
-	PCF8563Time.Days	= (Buffer[3] & PCF8563_Days_Mask);
+	PCF8563Time.Hour	= (((Buffer[2] & PCF8563_MaskTMinutes) >> 4)*10) +   (Buffer[2] & PCF8563_MaskUMinutes) ;
+	PCF8563Time.Days	= (((Buffer[3] & PCF8563_MaskTMinutes) >> 4)*10) +   (Buffer[3] & PCF8563_MaskUMinutes);
 	PCF8563Time.WeekDay = (Buffer[4] & PCF8563_WeekDays_Mask);
 	PCF8563Time.Month	= (Buffer[5] & PCF8563_MaskMonth);
 	PCF8563Time.Century = (Buffer[5] & PCF8563_MaskCentury);

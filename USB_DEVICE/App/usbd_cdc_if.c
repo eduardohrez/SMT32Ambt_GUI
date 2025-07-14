@@ -22,7 +22,7 @@
 #include "usbd_cdc_if.h"
 
 /* USER CODE BEGIN INCLUDE */
-
+#include "Sync_uart.h"
 /* USER CODE END INCLUDE */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -260,11 +260,10 @@ static int8_t CDC_Control_FS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
   */
 static int8_t CDC_Receive_FS(uint8_t* Buf, uint32_t *Len)
 {
-	(void)Len;
   /* USER CODE BEGIN 6 */
 	USBD_CDC_SetRxBuffer(&hUsbDeviceFS, &Buf[0]); /*No used because is already set the buffer in the init*/
 	USBD_CDC_ReceivePacket(&hUsbDeviceFS);
-	Buf = UserRxBufferFS;
+	Sync_uart_Callback(Buf,*Len);
 	return (USBD_OK);
   /* USER CODE END 6 */
 }
@@ -325,7 +324,7 @@ void USBD_CDC_User_ExistData(uint16_t *Len)
 
 USBD_CDC_User_GetBufferData(uint8_t* Buf, uint16_t *Len)
 {
-	CDC_Receive_FS(Buf,Len);
+	//CDC_Receive_FS(Buf,Len);
 }
 /* USER CODE END PRIVATE_FUNCTIONS_IMPLEMENTATION */
 

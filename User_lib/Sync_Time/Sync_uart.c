@@ -26,13 +26,14 @@ const char Sync_uart_End_Pattern[] = ":";
 /*Tables */
 uint8_t* Sync_uart_TableValues[] =
 {
-		&Sync_uart_GetTime.Seconds,	/*0*/
-		&Sync_uart_GetTime.Minutes,	/*1*/
-		&Sync_uart_GetTime.Days,	/*2*/
+		&Sync_uart_GetTime.Years,	/*0*/
+		&Sync_uart_GetTime.Century,	/*1*/
+		&Sync_uart_GetTime.Month,	/*2*/
 		&Sync_uart_GetTime.WeekDay,	/*3*/
-		&Sync_uart_GetTime.Month,	/*4*/
-		&Sync_uart_GetTime.Years	/*5*/
-
+		&Sync_uart_GetTime.Days,	/*4*/
+		&Sync_uart_GetTime.Hour,	/*5*/
+		&Sync_uart_GetTime.Minutes,	/*6*/
+		&Sync_uart_GetTime.Seconds	/*7*/
 };
 
 
@@ -60,10 +61,11 @@ extern void Sync_uart_Callback(uint8_t *buffer,uint32_t Len)
 {
 	uint32_t Index;
 	uint32_t IndexPattern = PRJ_u8_ZERO;
+	uint8_t NumberTimeData = PRJ_u8_ZERO;
 
 	for (Index = PRJ_u8_ZERO; Index < Len; Index++)
 	{
-		if(Sync_uart_St_Pattern[IndexPattern] == buffer[Index])
+		if(Sync_uart_St_Pattern[IndexPattern] == buffer[Index] || (IndexPattern >= 2) )
 		{
 			if(IndexPattern >= 2)
 			{
@@ -71,6 +73,7 @@ extern void Sync_uart_Callback(uint8_t *buffer,uint32_t Len)
 				Index = Index + Sync_uart_StoreData(&buffer[Index], (Len - Index));
 
 				IndexPattern = PRJ_u8_ZERO;
+				NumberTimeData++;
 			}
 			else
 			{
@@ -82,15 +85,20 @@ extern void Sync_uart_Callback(uint8_t *buffer,uint32_t Len)
 			IndexPattern = PRJ_u8_ZERO;
 		}
 	}
+	if(NumberTimeData == GLB_Usr_Array_Size_uint32(Sync_uart_TableValues))
+	{
+		PCF8563_WriteTime(Sync_uart_GetTime);
+	}
 }
 
 uint8_t Sync_uart_StoreData(uint8_t *Buffer, uint8_t len)
 {
 	uint8_t Index;
 	uint8_t TypeData = Buffer[0];	/*Buffer for extract the data*/
-	uint8_t BufferDataGet[4];
+	uint8_t BufferDataGet;
 	uint8_t RetIndex = PRJ_u8_ONE;
 	uint32_t ValueData = PRJ_u8_ZERO;
+	bool FoundValue = PRJ_b_FALSE;
 
 	Buffer++;
 
@@ -102,12 +110,13 @@ uint8_t Sync_uart_StoreData(uint8_t *Buffer, uint8_t len)
 		}
 		else
 		{
-			BufferDataGet[Index] = Buffer[Index];
+			BufferDataGet= Buffer[Index];
+			FoundValue = PRJ_b_TRUE;
 		}
 	}
-	if(len < 4)
+	if(FoundValue)
 	{
-		ValueData =  (uint32_t)BufferDataGet;
+		ValueData =  BufferDataGet;
 		if(ValueData < PRJ_u8_ONES)
 		{
 			*Sync_uart_TableValues[TypeData] =  ValueData;
@@ -120,19 +129,19 @@ uint8_t Sync_uart_StoreData(uint8_t *Buffer, uint8_t len)
 
 static bool Sync_uart_ReciveData(void)
 {
-	uint8_t *ReciveData = NULL;
-	bool StatusData = PRJ_b_FALSE;
-	uint16_t Len = PRJ_u8_ZERO;
-	USBD_CDC_User_ExistData(&Len);
-	if(Len > 20)
-	{
-		USBD_CDC_User_GetBufferData(ReciveData,&Len);
-		if(ReciveData != NULL)
-		{
-			StatusData = PRJ_b_TRUE;
-		}
-	}
+//	uint8_t *ReciveData = NULL;
+//	bool StatusData = PRJ_b_FALSE;
+//	uint16_t Len = PRJ_u8_ZERO;
+//	USBD_CDC_User_ExistData(&Len);
+//	if(Len > 20)
+//	{
+//		USBD_CDC_User_GetBufferData(ReciveData,&Len);
+//		if(ReciveData != NULL)
+//		{
+//			StatusData = PRJ_b_TRUE;
+//		}
+//	}
 
-	return StatusData;
+	return PRJ_b_TRUE;
 }
 
