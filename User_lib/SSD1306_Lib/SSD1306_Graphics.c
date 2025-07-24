@@ -29,6 +29,17 @@ SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cor
 
 }
 
+extern void SSD1306_TestFunct(void)
+{
+	SSD1306_General_Cords GenerateCords;
+
+	GenerateCords.X_End = 5;
+	GenerateCords.X_Start = 0;
+	GenerateCords.Y_Start = 0;
+	GenerateCords.Y_Start = 5;
+
+	SSD1306_GrapicsGenerateLine(GenerateCords);
+}
 
 static bool SSD1306_GrapicsGenerateLine(SSD1306_General_Cords DefinedCord)
 {

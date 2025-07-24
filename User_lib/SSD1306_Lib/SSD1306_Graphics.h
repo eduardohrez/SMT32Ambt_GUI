@@ -19,4 +19,6 @@ typedef struct
 	uint8_t Y_End;
 }SSD1306_General_Cords;
 
+extern void SSD1306_TestFunct(void);
+
 #endif /* SSD1306_LIB_SSD1306_GRAPHICS_H_ */
