@@ -233,6 +233,7 @@ ErrorStatus SSD1306_IMG_Clear_LCD(void)
 	SSD1306_IMG_SetRowIndex(0,SSD1306_MAX_ROW_INDEX);
 	SSD13_Set_ControlByte(SSD13_CNTR_BTE_DC);
 	SSD13_Write_ValueTimes(0,SSD1306_MaxDataSend);
+	return SUCCESS;
 }
 
 /*Clear all lcd put on 0xFF all columns*/
@@ -242,6 +243,13 @@ ErrorStatus SSD1306_IMG_Fill_LCD(void)
 	SSD1306_IMG_SetRowIndex(0,SSD1306_MAX_ROW_INDEX);
 	SSD13_Set_ControlByte(SSD13_CNTR_BTE_DC);
 	SSD13_Write_ValueTimes(0xFF,SSD1306_MaxDataSend);
+	return SUCCESS;
+}
+
+void SSD1306_IMG_Get_LimitationsLCD(uint16_t *Limit_X, uint16_t *Limit_Y)
+{
+	*Limit_X = SSD1306_MAX_COLUMN_INDEX + PRJ_u8_ONE;
+	*Limit_Y = (SSD1306_MAX_ROW_INDEX + PRJ_u8_ONE) * (SSD1306_PIX_PER_ROW + PRJ_u8_ONE);
 }
 
 /*Draw a image on LCD*/

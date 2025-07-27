@@ -26,8 +26,9 @@ typedef struct Init_size_commands
 #define SSD1306_IMG_CNF_DEFAULT		((SSD1306_IMG_Select_CNF)0x00)
 #define SSD1306_IMG_CNF_USER		((SSD1306_IMG_Select_CNF)0x01)
 
-#define SSD1306_MAX_COLUMN_INDEX	((uint8_t)127)
-#define SSD1306_MAX_ROW_INDEX	((uint8_t)7)
+#define SSD1306_MAX_COLUMN_INDEX	((uint8_t)127) /*X axis*/
+#define SSD1306_MAX_ROW_INDEX		((uint8_t)7)	/*Number of rows*/
+#define SSD1306_PIX_PER_ROW			((uint8_t)7)	/*Pix per row*/
 
 
 
@@ -103,6 +104,8 @@ extern void SSD1306_IMG_UserLoadCNF(SSD1306_IMG_Init_LCD_CNF SSD1306_IMG_CNF);
 
 extern ErrorStatus SSD1306_IMG_Clear_LCD(void); /*Clear all LCD*/
 extern ErrorStatus SSD1306_IMG_Fill_LCD(void);	/*Fill all LCD*/
+
+extern void SSD1306_IMG_Get_LimitationsLCD(uint16_t *Limit_X, uint16_t *Limit_Y);
 
 extern ErrorStatus SSD1306_IMG_Continuous_CMD_Send(SSD1306_Continuous_CMD_Buffer, uint16_t size);
 

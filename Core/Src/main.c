@@ -34,6 +34,7 @@
 #include "ATH20_Lib.h"
 #include "PCF8563.h"
 #include "Sync_uart.h"
+#include "SSD1306_Graphics.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -169,6 +170,8 @@ int main(void)
   MemHandleTest();
   /*Test PCF8563*/
   PCF8563_Testfunct();
+
+  SSD1306Graph_TestFunct();
   /* USER CODE END 2 */
 
   /* Init scheduler */
