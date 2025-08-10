@@ -163,6 +163,7 @@ int main(void)
 
   /*Erase all*/
   SSD1306_IMG_Clear_LCD();
+  //SSD1306_IMG_Fill_LCD();
   //DS3231_Test(); /*No used for the moment */
   //Init_Conf_AMG8833(PRJ_b_TRUE,NULL,0);
   /*Test mememory*/
