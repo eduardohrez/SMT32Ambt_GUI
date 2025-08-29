@@ -69,8 +69,8 @@ void SSD1306Graph_TestFunct(void)
 	GraphInfo.MaxValueY  = GenerateCords.Y_End;
 	GraphInfo.SizeBuffer = SSD1306_GetSizeBufferSystem(GenerateCords.X_End, GenerateCords.Y_End, &GraphInfo.RowSize);
 
+	/*Test graphics */
 	SSD1306_GrapicsGenerateLine(GenerateCords,Buffer,&Sizebuff);
-
 	SSD1306_GrapicsGenerateSystemDraw(Buffer,GraphInfo,SystemBuffer);
 }
 

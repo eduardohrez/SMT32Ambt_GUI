@@ -35,6 +35,7 @@
 #include "PCF8563.h"
 #include "Sync_uart.h"
 #include "SSD1306_Graphics.h"
+#include "VEML7700.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
