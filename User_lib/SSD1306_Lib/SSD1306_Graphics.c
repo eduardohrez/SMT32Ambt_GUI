@@ -14,6 +14,15 @@
 /*Defines*/
 #define SSD1306_X_Size	((uint8_t )127)
 #define SSD1306_Y_Size	((uint8_t )8)
+
+#define SSD1306_PARTS_CIRCLE	((uint8_t )4)
+#define SSD1306_3_PART_CIRCLE	((uint8_t )2)
+#define SSD1306_4_PART_CIRCLE	((uint8_t )3)
+
+/*Defines for test code*/
+#define SSD1306_TestLine 0
+
+
 /*Define structures*/
 
 typedef struct
@@ -32,18 +41,62 @@ typedef struct
 uint8_t SSD1306_ScreanBuffer[SSD1306_Y_Size*SSD1306_X_Size];
 
 /*Functions */
-static bool SSD1306_GrapicsGenerateLine(SSD1306_General_Cords DefinedCord, int16_t *buffer, uint8_t *sizeBuffer);
-SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cords DefinedCord);
+SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cords DefinedCord,SSD1306_General_GraphXY *Buffer2d, uint16_t Size);
 static void SSD1306_GrapicsGenerateSystemDraw(int16_t *bufferIn, GrapicInf InfoGraph,uint8_t *bufferOut);
 static void SSD1306_InserttoBufferScren(SSD1306_General_Cords CordsToinsert, uint8_t BufferToInsert);
+
+/*Adicional functions to made the graphics */
+static float Q_rsqrt(float number);
+static uint16_t SSD1306_RoundValue(float RoundValue);
+
+/*-------Generate Graphics-------*/
+/*Line*/
+static bool SSD1306_GrapicsGenerateLine(SSD1306_General_Cords DefinedCord, int16_t *buffer, uint8_t *sizeBuffer);
+/*Circle*/
+static bool SSD1306_GrapicsGenerateCircle(const SSD1306_General_Cords DefinedCord, SSD1306_General_GraphXY buffer[], uint8_t *sizeBuffer);
+
+/*-------End graphic functions-------*/
 /*Calculate buffer for system cords*/
 static uint32_t SSD1306_GetSizeBufferSystem(uint16_t X_MaxCords,uint16_t Y_MaxCords, uint8_t *RowsSize);
 
 /*Implemented functions*/
-SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cords DefinedCord)
+SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cords DefinedCord,SSD1306_General_GraphXY *Buffer2d, uint16_t Size)
 {
+	SSD1306_IMG_SetArea_Syst RetSysCords;
+	int16_t OperationVariable = PRJ_u8_ZERO ;
 
+	if(Buffer2d != NULL)
+	{
+		switch (DefinedCord.TypeGraph) {
+			case Circle:
+
+				/*Verify the match with radius and size of buffer*/
+				if( (DefinedCord.Radius * SSD1306_PARTS_CIRCLE) == Size)
+				{
+					/*Get systems cords*/
+					/*Todo check for rotations or orientations cords*/
+					OperationVariable = DefinedCord.X_Start - DefinedCord.Radius;
+					RetSysCords.SSD1306_IMG_Column_Str = (OperationVariable < PRJ_u8_ZERO ) ? PRJ_u8_ZERO : OperationVariable;
+
+					OperationVariable = DefinedCord.X_Start + DefinedCord.Radius;
+					RetSysCords.SSD1306_IMG_Column_End = (OperationVariable > SSD1306_MAX_COLUMN_INDEX) ? PRJ_u8_ZERO : OperationVariable;
+
+					OperationVariable = DefinedCord.Y_Start - DefinedCord.Radius;
+
+				}
+
+				break;
+			default:
+				break;
+		}
+	}
+
+
+
+
+	return RetSysCords;
 }
+
 
 void SSD1306Graph_TestFunct(void)
 {
@@ -53,11 +106,20 @@ void SSD1306Graph_TestFunct(void)
 	uint8_t index;
 	SSD1306_General_Cords GenerateCords;
 	GrapicInf GraphInfo;
+	/*Cords 2D */
+	SSD1306_General_GraphXY Circle_2D[32];
+
+	GenerateCords.TypeGraph = Circle;
+	GenerateCords.Radius = 8;
 
 	for (index = PRJ_u8_ZERO; index < GLB_Usr_Array_Size_uint8(SystemBuffer); ++index)
 	{
 		SystemBuffer[index] = PRJ_u8_ZERO;
 	}
+	GenerateCords.X_Start = 16;
+	GenerateCords.Y_Start = 16;
+
+#if(SSD1306_TestLine == 1)
 
 	GenerateCords.X_Start = 0;
 	GenerateCords.X_End = 	5;
@@ -72,6 +134,9 @@ void SSD1306Graph_TestFunct(void)
 	/*Test graphics */
 	SSD1306_GrapicsGenerateLine(GenerateCords,Buffer,&Sizebuff);
 	SSD1306_GrapicsGenerateSystemDraw(Buffer,GraphInfo,SystemBuffer);
+#endif
+	/*Test circle */
+	SSD1306_GrapicsGenerateCircle(GenerateCords,Circle_2D,GLB_Usr_Array_Size_uint8(Circle_2D));
 }
 
 
@@ -114,6 +179,42 @@ static bool SSD1306_GrapicsGenerateLine(SSD1306_General_Cords DefinedCord, int16
 return PRJ_b_TRUE;
 }
 
+/*Function to generate a circle*/
+static bool SSD1306_GrapicsGenerateCircle(const SSD1306_General_Cords DefinedCord, SSD1306_General_GraphXY buffer[], uint8_t *sizeBuffer)
+{
+	uint16_t Radius;
+	uint8_t steps;
+	float axisF_Y = PRJ_u8_ZERO;
+	int16_t axis_Y = PRJ_u8_ZERO;
+
+	if(DefinedCord.TypeGraph == Circle )
+	{
+		Radius = DefinedCord.Radius*DefinedCord.Radius;
+		steps = DefinedCord.Radius;
+		for(steps = PRJ_u8_ZERO; steps < DefinedCord.Radius;steps++)
+		{
+			/*Circle formula*/
+			axisF_Y = Q_rsqrt( (Radius)- ((DefinedCord.Radius - steps)*(DefinedCord.Radius - steps)) );
+			/*1 part*/
+			axis_Y =  SSD1306_RoundValue(axisF_Y);
+			buffer[steps].Y_Cord = axis_Y+ DefinedCord.Y_Start;
+			buffer[steps].X_Cord = ((DefinedCord.Radius) - steps) + (DefinedCord.X_Start);
+			/*4 part*/
+			buffer[ steps + ((DefinedCord.Radius )*3) ].Y_Cord = axis_Y + DefinedCord.Y_Start;
+			buffer[ steps + ((DefinedCord.Radius )*3) ].X_Cord = (DefinedCord.X_Start) - ((DefinedCord.Radius ) - steps) ;
+			/*2 part*/
+			buffer[ steps + (DefinedCord.Radius ) ].Y_Cord = DefinedCord.Y_Start - axis_Y;
+			buffer[ steps + (DefinedCord.Radius ) ].X_Cord = ((DefinedCord.Radius ) - steps) + (DefinedCord.X_Start);
+			/*3 part*/
+			buffer[ steps + ((DefinedCord.Radius )*2) ].Y_Cord = DefinedCord.Y_Start - axis_Y;
+			buffer[ steps + ((DefinedCord.Radius )*2) ].X_Cord = (DefinedCord.X_Start) - ((DefinedCord.Radius ) - steps) ;
+		}
+
+	}
+}
+
+
+
 
 /*Transform the cords to data for a buffer*/
 static void SSD1306_GrapicsGenerateSystemDraw(int16_t *bufferIn, GrapicInf InfoGraph,uint8_t *bufferOut)
@@ -138,3 +239,38 @@ static void SSD1306_GrapicsGenerateSystemDraw(int16_t *bufferIn, GrapicInf InfoG
 		bufferOut[IndexBuffOut] |=  PRJ_u8_ONE << (bufferIn[IndexBuffOut] % (SSD1306_PIX_PER_ROW + 1)); /*Set value on the buffer*/
 	}
 }
+
+/*Adicional functions tools to generate the graphics*/
+
+/*Use the quake arena function*/
+static float Q_rsqrt( float number )
+{
+	long i;
+	float x2, y = PRJ_u8_ZERO;
+	const float threehalfs = 1.5F;
+	if(number != PRJ_u8_ZERO)
+	{
+		x2 = number * 0.5F;
+		y  = number;
+		i  = * ( long * ) &y;                       // evil floating point bit level hacking
+		i  = 0x5f3759df - ( i >> 1 );               // what the fuck?
+		y  = * ( float * ) &i;
+		y  = y * ( threehalfs - ( x2 * y * y ) );   // 1st iteration
+		//y  = y * ( threehalfs - ( x2 * y * y ) );   // 2nd iteration, this can be removed
+		y  = 1/y;
+	}
+
+	return y;
+}
+
+static uint16_t SSD1306_RoundValue(float RoundValue)
+{
+	uint16_t Unitvalue = (uint16_t)RoundValue;
+
+	( RoundValue - Unitvalue) > 0.5 ? Unitvalue++ : Unitvalue;
+
+	return Unitvalue;
+}
+
+
+

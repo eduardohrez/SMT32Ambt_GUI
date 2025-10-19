@@ -11,12 +11,30 @@
 #include "main.h"
 #include "SSD1306_IMG_CNG.h"
 
+typedef enum
+{
+	Line = 0,
+	Circle,
+	Square,
+}TypeGrphic;
+
+/*Normally used for circle or cords that are 2d graphics*/
 typedef struct
 {
+	uint8_t X_Cord;
+	uint8_t Y_Cord;
+}SSD1306_General_GraphXY;
+
+typedef struct
+{
+	TypeGrphic TypeGraph;
 	uint8_t X_Start;
 	uint8_t X_End;
 	uint8_t Y_Start;
 	uint8_t Y_End;
+	/*Circle Cords*/
+	uint8_t Radius;
+
 }SSD1306_General_Cords;
 
 extern void SSD1306Graph_TestFunct(void);
