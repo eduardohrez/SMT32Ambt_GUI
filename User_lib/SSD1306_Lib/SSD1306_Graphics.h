@@ -18,6 +18,7 @@ typedef enum
 	Square,
 }TypeGrphic;
 
+
 /*Normally used for circle or cords that are 2d graphics*/
 typedef struct
 {
@@ -34,8 +35,9 @@ typedef struct
 	uint8_t Y_End;
 	/*Circle Cords*/
 	uint8_t Radius;
-
 }SSD1306_General_Cords;
+
+
 
 extern void SSD1306Graph_TestFunct(void);
 
