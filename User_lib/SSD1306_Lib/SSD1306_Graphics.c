@@ -56,15 +56,15 @@ typedef struct
 
 typedef struct
 {
-	SSD1306_GRP_SysLayer SysCords[8];
-	uint8_t BufferDraw[8];
+	SSD1306_GRP_SysLayer SysCords[4];
+	uint8_t BufferDraw[64];
 	uint8_t OccurrenceCount;
 }SSD1306_GRPToSysDraw;
 
 typedef struct
 {
 	TypeGrphic GrphBuild;
-	SSD1306_GRPToSysDraw ScreanBuffer[SSD1306_Y_Size + PRJ_u8_ONE];
+	SSD1306_GRPToSysDraw ScreanBuffer[SSD1306_Y_Size];
 	SSD1306_IMG_SetArea_Syst CordsSys;
 }SSD1306_2D_ToSysDraw;
 
@@ -77,8 +77,8 @@ SSD1306_2D_ToSysDraw SSD1306_ScreanBuffer;
 /*Transform cords*/
 static SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cords DefinedCord,SSD1306_General_GraphXY *Buffer2d, uint16_t Size);
 static SSD1306_CartToSysCords SSD1306_GetSystemCords(SSD1306_General_GraphXY CartCords);
-static SSD1306_PrepareSyscords(SSD1306_General_Cords DefinedCord);
-static SSD1306_AddTobufferSysCords(SSD1306_General_Cords DefinedCord,SSD1306_General_GraphXY *Buffer2d);
+static void SSD1306_PrepareSyscords(SSD1306_General_Cords DefinedCord);
+static void SSD1306_AddTobufferSysCords(SSD1306_General_GraphXY Buffer2d);
 
 static void SSD1306_GrapicsGenerateSystemDraw(int16_t *bufferIn, GrapicInf InfoGraph,uint8_t *bufferOut);
 static void SSD1306_InserttoBufferScren(SSD1306_General_Cords CordsToinsert, uint8_t BufferToInsert);
@@ -233,6 +233,17 @@ static bool SSD1306_GrapicsGenerateLine(SSD1306_General_Cords DefinedCord, int16
 return PRJ_b_TRUE;
 }
 
+static void SSD1306_AddTobufferSysCords(SSD1306_General_GraphXY Buffer2d)
+{
+	SSD1306_CartToSysCords 	ExtractSysCords = SSD1306_GetSystemCords(Buffer2d);
+}
+
+static void SSD1306_PrepareSyscords(SSD1306_General_Cords DefinedCord)
+{
+	SSD1306_ScreanBuffer = DefinedCord;
+
+}
+
 /*Function to generate a circle*/
 static bool SSD1306_GrapicsGenerateCircle(const SSD1306_General_Cords DefinedCord, SSD1306_General_GraphXY buffer[], uint8_t *sizeBuffer)
 {
@@ -245,6 +256,7 @@ static bool SSD1306_GrapicsGenerateCircle(const SSD1306_General_Cords DefinedCor
 	{
 		Radius = DefinedCord.Radius*DefinedCord.Radius;
 		steps = DefinedCord.Radius;
+		SSD1306_PrepareSyscords(DefinedCord);
 		for(steps = PRJ_u8_ZERO; steps < DefinedCord.Radius;steps++)
 		{
 			/*Circle formula*/
@@ -253,6 +265,8 @@ static bool SSD1306_GrapicsGenerateCircle(const SSD1306_General_Cords DefinedCor
 			axis_Y =  SSD1306_RoundValue(axisF_Y);
 			buffer[steps].Y_Cord = axis_Y+ DefinedCord.Y_Start;
 			buffer[steps].X_Cord = ((DefinedCord.Radius) - steps) + (DefinedCord.X_Start);
+			/*Get sysCords*/
+
 			/*4 part*/
 			buffer[ steps + ((DefinedCord.Radius )*3) ].Y_Cord = axis_Y + DefinedCord.Y_Start;
 			buffer[ steps + ((DefinedCord.Radius )*3) ].X_Cord = (DefinedCord.X_Start) - ((DefinedCord.Radius ) - steps) ;
@@ -307,7 +321,7 @@ static float Q_rsqrt( float number )
 		x2 = number * 0.5F;
 		y  = number;
 		i  = * ( long * ) &y;                       // evil floating point bit level hacking
-		i  = 0x5f3759df - ( i >> 1 );               // what the fuck?
+		i  = 0x5f3759df - ( i >> 1 );               //
 		y  = * ( float * ) &i;
 		y  = y * ( threehalfs - ( x2 * y * y ) );   // 1st iteration
 		//y  = y * ( threehalfs - ( x2 * y * y ) );   // 2nd iteration, this can be removed
