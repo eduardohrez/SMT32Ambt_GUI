@@ -11,6 +11,10 @@
 #include "main.h"
 #include "SSD1306_IMG_CNG.h"
 
+/*----------- Declare Defines -----------*/
+#define SSD1306_GRPH_SYSGRPH_SIZEY ((uint8_t)8) 	/*Number of row for screen*/
+#define SSD1306_GRPH_SYSGRPH_SIZEX ((uint8_t)128)	/*Number of columns for screen*/
+
 typedef enum
 {
 	Line = 0,

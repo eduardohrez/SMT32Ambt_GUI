@@ -103,6 +103,7 @@ SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cor
 {
 	SSD1306_IMG_SetArea_Syst RetSysCords;
 	SSD1306_CartToSysCords CordsToGenerateSyscords;
+	SSD1306_General_GraphXY CartesianCords;
 	/*Variables to operations*/
 	int16_t OperationVariable = PRJ_u8_ZERO ;
 	uint8_t NumberLayers = PRJ_u8_ZERO; /*Number of layers for rows*/
@@ -115,8 +116,11 @@ SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cor
 				/*Verify the match with radius and size of buffer*/
 				if( (DefinedCord.Radius * SSD1306_PARTS_CIRCLE) == Size)
 				{
-					CordsToGenerateSyscords.RowNum = (DefinedCord.X_Start + (DefinedCord.Radius*2)) / 8 + ((((DefinedCord.X_Start + (DefinedCord.Radius*2)) % 8 ) > PRJ_u8_ZERO )? PRJ_u8_ONE:PRJ_u8_ZERO );
 					/*GetNumerLayers*/
+					CartesianCords.X_Cord = DefinedCord.Radius + DefinedCord.X_Start;
+					CartesianCords.Y_Cord = DefinedCord.Radius + DefinedCord.Y_Start;
+					CordsToGenerateSyscords = SSD1306_GetSystemCords(CartesianCords);
+
 					/*Get systems cords*/
 					/*Todo check for rotations or orientations cords*/
 //					OperationVariable = DefinedCord.X_Start - DefinedCord.Radius;
@@ -142,10 +146,18 @@ SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cor
 static SSD1306_CartToSysCords SSD1306_GetSystemCords(SSD1306_General_GraphXY CartCords)
 {
 	SSD1306_CartToSysCords CalvulateSysCords;
+	uint8_t Module = PRJ_u8_ZERO;
 
-	CalvulateSysCords.Column = (CartCords.X_Cord > SSD1306_MAX_COLUMN_INDEX) ? SSD1306_MAX_COLUMN_INDEX : CartCords.X_Cord ;
-	CalvulateSysCords.RowNum = (CartCords.Y_Cord / SSD1306_MAX_ROW_INDEX);
-	CalvulateSysCords.RowPix = (SSD1306_PIX_PER_ROW - (CartCords.Y_Cord % SSD1306_PIX_PER_ROW) );
+	CalvulateSysCords.RowPix = PRJ_u8_ZERO;
+
+	CalvulateSysCords.Column = (CartCords.X_Cord > SSD1306_GRPH_SYSGRPH_SIZEX ) ? SSD1306_GRPH_SYSGRPH_SIZEX : CartCords.X_Cord ;
+	CalvulateSysCords.RowNum = SSD1306_MAX_ROW_INDEX - (CartCords.Y_Cord / SSD1306_GRPH_SYSGRPH_SIZEY);
+	Module = CartCords.Y_Cord % SSD1306_GRPH_SYSGRPH_SIZEY;
+	if(Module != PRJ_u8_ZERO)
+	{
+		CalvulateSysCords.RowPix = (SSD1306_GRPH_SYSGRPH_SIZEY - Module );
+	}
+
 
 	return CalvulateSysCords;
 }
