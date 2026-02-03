@@ -9,14 +9,14 @@
 #include "usbd_cdc_if.h"
 #include "GLB_User_Defines.h"
 #include "PCF8563.h"
-
+#include "DS3231_comm.h"
 /*Defines*/
 
 
 
 /*Variables*/
 
-PCF8563TimeDefines Sync_uart_GetTime;
+Sync_uart_TimeStruct Sync_uart_GetTime;
 bool Sync_uart_ReadyToWrite;
 
 /*Const*/
@@ -87,7 +87,8 @@ extern void Sync_uart_Callback(uint8_t *buffer,uint32_t Len)
 	}
 	if(NumberTimeData == GLB_Usr_Array_Size_uint32(Sync_uart_TableValues))
 	{
-		PCF8563_WriteTime(Sync_uart_GetTime);
+		//PCF8563_WriteTime(Sync_uart_GetTime);
+		DS3231_SetSyncTime(Sync_uart_GetTime);
 	}
 }
 

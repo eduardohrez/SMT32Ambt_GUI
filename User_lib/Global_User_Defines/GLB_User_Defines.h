@@ -20,6 +20,7 @@ typedef uint8_t bool;
 #define PRJ_b_FALSE		((bool)0)
 
 #define GLB_Usr_Array_Size_uint8(Array)		(uint8_t)(sizeof(Array)/sizeof(Array[0]))
+#define GLB_Usr_Array_Size_uint16(Array)	(uint16_t)(sizeof(Array)/sizeof(Array[0]))
 #define GLB_Usr_Array_Size_uint32(Array)	(uint32_t)(sizeof(Array)/sizeof(Array[0]))
 
 

@@ -8,6 +8,7 @@
 #include "PCF8563.h"
 #include "i2c_base.h"
 #include "main.h"
+#include "GLB_User_Defines.h"
 /*Defines implemented*/
 #define PCF8563_ADDRESS		((uint8_t)0xA2)
 
@@ -24,8 +25,8 @@
 #define PCF8563_HourAlam_Mask			((uint8_t)0xBF) /*A*/
 #define PCF8563_DayAlam_Mask			((uint8_t)0xBF) /*B*/
 #define PCF8563_WeekDaysAlarm_Mask		((uint8_t)0x87) /*C*/
-#define PCF8563_CLKOUTControl_Mask		((uint8_t)0x81) /*D*/
-#define PCF8563_TimerControl_Mask		((uint8_t)0x81) /*E*/
+#define PCF8563_CLKOUTControl_Mask		((uint8_t)0x83) /*D*/
+#define PCF8563_TimerControl_Mask		((uint8_t)0x83) /*E*/
 #define PCF8563_Timer_Mask				((uint8_t)0xFF) /*F*/
 
 /*CMD*/
@@ -57,6 +58,7 @@
 
 #define PCF8563_MaskMonth				((uint8_t)0x1F)
 #define PCF8563_MaskCentury				((uint8_t)0x80)
+
 /*implement structures*/
 
 
@@ -101,22 +103,25 @@ void GetMonth(void);
 void GetCentury(void);
 void GetYears(void);
 
+
+
 /*Implement Functions*/
 ErrorStatus PCF8563WriteComand(uint8_t CMD, uint8_t Value)
 {
 	uint8_t BufferSend[2];
+	ErrorStatus Status = ERROR;
 	if( (CMD < GLB_Usr_Array_Size_uint8(PCF8563_CheckCommandMask)) &&
 		(((~PCF8563_CheckCommandMask[CMD]) & Value) == PRJ_u8_ZERO) )
 	{
 		BufferSend[0] = CMD;
 		BufferSend[1] = Value;
-		I2C_BaseWrite(PCF8563_ADDRESS,BufferSend,2);
+		Status = I2C_BaseWrite(PCF8563_ADDRESS,BufferSend,2);
 	}
 	else
 	{
 		/*error on CMD*/
 	}
-
+	return Status;
 }
 
 
@@ -162,7 +167,7 @@ ErrorStatus PCF8563ContinueRead(uint8_t InitialCMD, uint8_t *BufferRead, uint8_t
 void PCF8563_Init(void)
 {
 	uint16_t Index;
-	for (Index = PRJ_u8_ZERO; Index < (sizeof(PCF8563Time)/8); ++Index)
+	for (Index = PRJ_u8_ZERO; Index < (sizeof(PCF8563Time)/8); Index++)
 	{
 		((uint8_t*)&PCF8563Time)[Index] = PRJ_u8_ZERO;
 	}
@@ -220,6 +225,39 @@ void PCF8563_Testfunct(void)
 	PCF8563ContinueRead(PCF8563_VLSeconds_CMD,Buffer,7);
 }
 
+PCF8563_StatusRead PCF8563ReadSetOutClk(OutClockStatus* FreqCheck)
+{
+	uint8_t BufferSent = PRJ_u8_ZERO;
+	PCF8563ReadComand(PCF8563_CLKOUTControl_CMD,&BufferSent);
+	FreqCheck->IsOut = BufferSent >> 7;
+	if(FreqCheck->IsOut != PRJ_u8_ZERO)
+	{
+		FreqCheck->Freq = (BufferSent & 0x03);
+	}
+	else
+	{
+		FreqCheck->Freq = FrqOff;
+	}
+	PCF8563Time.StatOutClck = *FreqCheck;
+	return ReadyData;
+}
+
+
+ErrorStatus PCF8563SetOutClk(PCF8563_FreqOut FreqSet)
+{
+	uint8_t DataWrite = ((PRJ_u8_ONE << 7) | (FreqSet));
+	ErrorStatus StatusRet;
+	StatusRet = PCF8563WriteComand( PCF8563_CLKOUTControl_CMD, DataWrite);
+	return StatusRet;
+}
+
+ErrorStatus PCF8563OffOutClk(void)
+{
+	uint8_t DataWrite = PRJ_u8_ZERO;
+	ErrorStatus StatusRet;
+	StatusRet = PCF8563WriteComand( PCF8563_CLKOUTControl_CMD, DataWrite);
+	return StatusRet;
+}
 void PCF8563_WriteTime(PCF8563TimeDefines TimeToWrite)
 {
 	PCF8563TimeDefines WriteTime;
@@ -244,9 +282,10 @@ void PCF8563_WriteTime(PCF8563TimeDefines TimeToWrite)
 
 void PCF8563_TriggerTime(void)
 {
-	uint8_t Buffer[(PCF8563_Years_CMD - PCF8563_VLSeconds_CMD) +1 ];
+	uint8_t Buffer[(PCF8563_Years_CMD - PCF8563_VLSeconds_CMD) +1 ]; /*Check size buffer to get from PCF8563*/
 	PCF8563ContinueRead(PCF8563_VLSeconds_CMD,Buffer,GLB_Usr_Array_Size_uint8(Buffer));
 
+	PCF8563Time.Integrity = Buffer[0] >> 7;
 	PCF8563Time.Seconds = ( ( (Buffer[0] & PCF8563_MaskTSeconds) >> 4 ) *10 ) + ( (Buffer[0] & PCF8563_MaskUSeconds) ) ;
 	PCF8563Time.Minutes = ( (((Buffer[1] & PCF8563_MaskTMinutes) >> 4) *10) +   (Buffer[1] & PCF8563_MaskUMinutes) );
 	PCF8563Time.Hour	= (((Buffer[2] & PCF8563_MaskTMinutes) >> 4)*10) +   (Buffer[2] & PCF8563_MaskUMinutes) ;

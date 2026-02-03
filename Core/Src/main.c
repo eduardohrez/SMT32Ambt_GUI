@@ -77,7 +77,8 @@ uint16_t Counter_Blink;
 uint16_t Counter_TASK1;
 uint16_t ClockReqCount;
 uint8_t Counter_WaitInit;
-bool	configAMG8833;
+bool	ReadOutClock;
+OutClockStatus statusOutClock;
 
 /* USER CODE END PV */
 
@@ -109,8 +110,14 @@ int main(void)
 	Counter_Blink = PRJ_u8_ZERO;
 	Counter_TASK1 = PRJ_u8_ZERO;
 	ClockReqCount = PRJ_u8_ZERO;
-	Counter_WaitInit = 0;
-	configAMG8833 = PRJ_b_FALSE;
+	Counter_WaitInit = PRJ_u8_ZERO;
+	ReadOutClock = PRJ_b_FALSE;
+	uint8_t Index = PRJ_u8_ZERO;
+
+	for(;  Index < ((sizeof(statusOutClock))/8); Index++)
+	{
+		((uint8_t*)(&statusOutClock))[Index] = PRJ_u8_ZERO;
+	}
 
 	ErrorStatus Errorstat = ERROR;
   /* USER CODE END 1 */
@@ -152,6 +159,8 @@ int main(void)
   //Init_AMG8833_Comm();
   PCF8563_Init();
 
+  /*Init grph generator*/
+  SSD1306Graph_Init();
   /*INIT SSD13 LIB IMG CONF*/
   Errorstat = Init_SSD1306IMG_CNF(SSD1306_IMG_CNF_DEFAULT,NULL);
 
@@ -173,7 +182,7 @@ int main(void)
   /*Test PCF8563*/
   PCF8563_Testfunct();
 
-  SSD1306Graph_TestFunct();
+  //SSD1306Graph_TestFunct(); TODO continue with graphics lib
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -422,10 +431,15 @@ void StartDefaultTask(void *argument)
 		  Counter_TASK1++;
 	  }
 
-	  if(ClockReqCount > 1000)
+	  if(ClockReqCount > 200)
 	  {
 		  PCF8563_TriggerTime();
+		  (void)DS3231_GetHour();
 		  ClockReqCount = 0;
+		  if(ReadOutClock == PRJ_b_FALSE)
+		  {
+			  ReadOutClock = PRJ_b_TRUE;
+		  }
 	  }
 	  ClockReqCount++;
 	  Sync_uart_Run();

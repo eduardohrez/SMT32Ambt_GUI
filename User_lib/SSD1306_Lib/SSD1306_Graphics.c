@@ -56,8 +56,8 @@ typedef struct
 
 typedef struct
 {
-	SSD1306_GRP_SysLayer SysCords[4];
-	uint8_t BufferDraw[64];
+	SSD1306_GRP_SysLayer SysCords[16];
+	uint8_t BufferDraw[16];
 	uint8_t OccurrenceCount;
 }SSD1306_GRPToSysDraw;
 
@@ -77,11 +77,14 @@ SSD1306_2D_ToSysDraw SSD1306_ScreanBuffer;
 /*Transform cords*/
 static SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cords DefinedCord,SSD1306_General_GraphXY *Buffer2d, uint16_t Size);
 static SSD1306_CartToSysCords SSD1306_GetSystemCords(SSD1306_General_GraphXY CartCords);
-static void SSD1306_PrepareSyscords(SSD1306_General_Cords DefinedCord);
-static void SSD1306_AddTobufferSysCords(SSD1306_General_GraphXY Buffer2d);
+static SSD1306_PrepareSyscords(SSD1306_General_Cords DefinedCord);
+static void SSD1306_GRPToSysDrawFill(SSD1306_CartToSysCords CordsFill);
+static SSD1306_AddTobufferSysCords(SSD1306_General_Cords DefinedCord,SSD1306_General_GraphXY *Buffer2d);
 
 static void SSD1306_GrapicsGenerateSystemDraw(int16_t *bufferIn, GrapicInf InfoGraph,uint8_t *bufferOut);
 static void SSD1306_InserttoBufferScren(SSD1306_General_Cords CordsToinsert, uint8_t BufferToInsert);
+
+static void SSD1306_SendToScreen(void);
 
 /*functions to made the graphics */
 static float Q_rsqrt(float number); /*Quake function to get square root*/
@@ -99,14 +102,22 @@ static uint32_t SSD1306_GetSizeBufferSystem(uint16_t X_MaxCords,uint16_t Y_MaxCo
 
 /*-------------------------------------Implemented functions-------------------------------------*/
 
+void SSD1306Graph_Init(void)
+{
+	uint16_t IndexClear;
+	for (IndexClear = PRJ_u8_ZERO; IndexClear < sizeof(SSD1306_ScreanBuffer); IndexClear++)
+	{
+		((uint8_t*)(&SSD1306_ScreanBuffer))[IndexClear] = PRJ_u8_ZERO;
+	}
+}
+
+
 SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cords DefinedCord,SSD1306_General_GraphXY *Buffer2d, uint16_t Size)
 {
 	SSD1306_IMG_SetArea_Syst RetSysCords;
 	SSD1306_CartToSysCords CordsToGenerateSyscords;
 	SSD1306_General_GraphXY CartesianCords;
-	/*Variables to operations*/
-	int16_t OperationVariable = PRJ_u8_ZERO ;
-	uint8_t NumberLayers = PRJ_u8_ZERO; /*Number of layers for rows*/
+	uint16_t Index;
 
 	if(Buffer2d != NULL)
 	{
@@ -116,20 +127,31 @@ SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cor
 				/*Verify the match with radius and size of buffer*/
 				if( (DefinedCord.Radius * SSD1306_PARTS_CIRCLE) == Size)
 				{
-					/*GetNumerLayers*/
+					/*GetNumerLayers for start*/
 					CartesianCords.X_Cord = DefinedCord.Radius + DefinedCord.X_Start;
-					CartesianCords.Y_Cord = DefinedCord.Radius + DefinedCord.Y_Start;
+					CartesianCords.Y_Cord = DefinedCord.Y_Start - DefinedCord.Radius;
 					CordsToGenerateSyscords = SSD1306_GetSystemCords(CartesianCords);
 
+					RetSysCords.SSD1306_IMG_Column_Str = CordsToGenerateSyscords.Column;
+					RetSysCords.SSD1306_IMG_ROW_Str = SSD1306_GRPH_SYSGRPH_SIZEY - (CordsToGenerateSyscords.RowNum + (CordsToGenerateSyscords.RowPix > PRJ_u8_ZERO ? PRJ_u8_ONE :PRJ_u8_ZERO ));
+					/*End Sys cords*/
+					CartesianCords.X_Cord = DefinedCord.Radius - DefinedCord.X_Start;
+					CartesianCords.Y_Cord = DefinedCord.Y_Start - DefinedCord.Radius;
+					CordsToGenerateSyscords = SSD1306_GetSystemCords(CartesianCords);
+
+					RetSysCords.SSD1306_IMG_Column_End = CordsToGenerateSyscords.Column;
+					RetSysCords.SSD1306_IMG_ROW_End = SSD1306_GRPH_SYSGRPH_SIZEY - (CordsToGenerateSyscords.RowNum + (CordsToGenerateSyscords.RowPix > PRJ_u8_ZERO ? PRJ_u8_ONE :PRJ_u8_ZERO ));
+
+					SSD1306_ScreanBuffer.CordsSys = RetSysCords;
+					SSD1306_ScreanBuffer.GrphBuild = DefinedCord.TypeGraph;
 					/*Get systems cords*/
 					/*Todo check for rotations or orientations cords*/
-//					OperationVariable = DefinedCord.X_Start - DefinedCord.Radius;
-//					RetSysCords.SSD1306_IMG_Column_Str = (OperationVariable < PRJ_u8_ZERO ) ? PRJ_u8_ZERO : OperationVariable;
-//
-//					OperationVariable = DefinedCord.X_Start + DefinedCord.Radius;
-//					RetSysCords.SSD1306_IMG_Column_End = (OperationVariable > SSD1306_MAX_COLUMN_INDEX) ? PRJ_u8_ZERO : OperationVariable;
-//
-//					OperationVariable = DefinedCord.Y_Start - DefinedCord.Radius;
+					for (Index = PRJ_u8_ZERO; Index < Size; Index++)
+					{
+						CordsToGenerateSyscords = SSD1306_GetSystemCords(Buffer2d[Index]);
+						SSD1306_GRPToSysDrawFill(CordsToGenerateSyscords);
+					}
+					SSD1306_SendToScreen();
 
 				}
 
@@ -139,8 +161,33 @@ SSD1306_IMG_SetArea_Syst SSD1306_TransformCordsToSystemCords(SSD1306_General_Cor
 		}
 	}
 
-
 	return RetSysCords;
+}
+
+
+static void SSD1306_GRPToSysDrawFill(SSD1306_CartToSysCords CordsFill)
+{
+	uint16_t RowCalculate = PRJ_u8_ZERO;
+	uint8_t bufferCalculate = PRJ_u8_ZERO;
+	uint8_t GetcurrentNumber = PRJ_u8_ZERO;
+
+	if(CordsFill.RowNum >= PRJ_u8_ONE)
+	{
+		RowCalculate = (CordsFill.RowNum - (CordsFill.RowPix > PRJ_u8_ZERO ? PRJ_u8_ONE : PRJ_u8_ZERO ));
+	}
+
+	if(GetcurrentNumber < GLB_Usr_Array_Size_uint8(SSD1306_ScreanBuffer.ScreanBuffer[RowCalculate].BufferDraw))
+	{
+		bufferCalculate = PRJ_u8_ONE << CordsFill.RowPix; /*Size of Line*/
+		GetcurrentNumber = SSD1306_ScreanBuffer.ScreanBuffer[RowCalculate].OccurrenceCount;
+
+		SSD1306_ScreanBuffer.ScreanBuffer[RowCalculate].BufferDraw[GetcurrentNumber] = bufferCalculate;
+
+		SSD1306_ScreanBuffer.ScreanBuffer[RowCalculate].SysCords[GetcurrentNumber].Column = CordsFill.Column;
+		SSD1306_ScreanBuffer.ScreanBuffer[RowCalculate].SysCords[GetcurrentNumber].Length = PRJ_u8_ONE; /*Todo: Next update check to use the length to improve the draw and to use less memory*/
+		SSD1306_ScreanBuffer.ScreanBuffer[RowCalculate].SysCords[GetcurrentNumber].Row = PRJ_u8_ZERO;/*Already defined by where will be fill the index Todo remove ROW*/
+		SSD1306_ScreanBuffer.ScreanBuffer[RowCalculate].OccurrenceCount++; /*Increment the index*/
+	}
 }
 
 static SSD1306_CartToSysCords SSD1306_GetSystemCords(SSD1306_General_GraphXY CartCords)
@@ -172,17 +219,17 @@ void SSD1306Graph_TestFunct(void)
 	SSD1306_General_Cords GenerateCords;
 	GrapicInf GraphInfo;
 	/*Cords 2D */
-	SSD1306_General_GraphXY Circle_2D[32];
+	SSD1306_General_GraphXY Circle_2D[36];
 
 	GenerateCords.TypeGraph = Circle;
-	GenerateCords.Radius = 8;
+	GenerateCords.Radius = 9;
 
 	for (index = PRJ_u8_ZERO; index < GLB_Usr_Array_Size_uint8(SystemBuffer); ++index)
 	{
 		SystemBuffer[index] = PRJ_u8_ZERO;
 	}
-	GenerateCords.X_Start = 16;
-	GenerateCords.Y_Start = 16;
+	GenerateCords.X_Start = 18;
+	GenerateCords.Y_Start = 18;
 
 #if(SSD1306_TestLine == 1)
 
@@ -245,17 +292,6 @@ static bool SSD1306_GrapicsGenerateLine(SSD1306_General_Cords DefinedCord, int16
 return PRJ_b_TRUE;
 }
 
-static void SSD1306_AddTobufferSysCords(SSD1306_General_GraphXY Buffer2d)
-{
-	SSD1306_CartToSysCords 	ExtractSysCords = SSD1306_GetSystemCords(Buffer2d);
-}
-
-static void SSD1306_PrepareSyscords(SSD1306_General_Cords DefinedCord)
-{
-	SSD1306_ScreanBuffer = DefinedCord;
-
-}
-
 /*Function to generate a circle*/
 static bool SSD1306_GrapicsGenerateCircle(const SSD1306_General_Cords DefinedCord, SSD1306_General_GraphXY buffer[], uint8_t *sizeBuffer)
 {
@@ -268,7 +304,6 @@ static bool SSD1306_GrapicsGenerateCircle(const SSD1306_General_Cords DefinedCor
 	{
 		Radius = DefinedCord.Radius*DefinedCord.Radius;
 		steps = DefinedCord.Radius;
-		SSD1306_PrepareSyscords(DefinedCord);
 		for(steps = PRJ_u8_ZERO; steps < DefinedCord.Radius;steps++)
 		{
 			/*Circle formula*/
@@ -277,8 +312,6 @@ static bool SSD1306_GrapicsGenerateCircle(const SSD1306_General_Cords DefinedCor
 			axis_Y =  SSD1306_RoundValue(axisF_Y);
 			buffer[steps].Y_Cord = axis_Y+ DefinedCord.Y_Start;
 			buffer[steps].X_Cord = ((DefinedCord.Radius) - steps) + (DefinedCord.X_Start);
-			/*Get sysCords*/
-
 			/*4 part*/
 			buffer[ steps + ((DefinedCord.Radius )*3) ].Y_Cord = axis_Y + DefinedCord.Y_Start;
 			buffer[ steps + ((DefinedCord.Radius )*3) ].X_Cord = (DefinedCord.X_Start) - ((DefinedCord.Radius ) - steps) ;
@@ -320,6 +353,40 @@ static void SSD1306_GrapicsGenerateSystemDraw(int16_t *bufferIn, GrapicInf InfoG
 	}
 }
 
+static void SSD1306_SendToScreen(void)
+{
+	SSD1306_IMG_SetArea_Syst SetAreaDrawSCR;
+	uint16_t IndexBuffer = PRJ_u8_ZERO;
+	uint8_t IndexLayers = PRJ_u8_ZERO;
+	uint8_t CheckLastValue = PRJ_u8_ZERO;
+	uint8_t LastValue = PRJ_u8_ZERO;
+	/*Use the global variable for request draw on screen*/
+	/*SSD1306_IMG_Draw_IMG_BY_Syst() */
+	for (IndexLayers = PRJ_u8_ZERO; IndexLayers < GLB_Usr_Array_Size_uint8(SSD1306_ScreanBuffer.ScreanBuffer); IndexLayers++)
+	{
+		if(SSD1306_ScreanBuffer.ScreanBuffer[IndexLayers].OccurrenceCount > PRJ_u8_ZERO)
+		{
+			SetAreaDrawSCR.SSD1306_IMG_Column_Str = SSD1306_ScreanBuffer.ScreanBuffer[IndexLayers].SysCords[PRJ_u8_ZERO].Column;
+			SetAreaDrawSCR.SSD1306_IMG_Column_End = SSD1306_ScreanBuffer.ScreanBuffer[IndexLayers].SysCords[PRJ_u8_ZERO].Column;
+			SetAreaDrawSCR.SSD1306_IMG_ROW_Str = IndexLayers;
+			SetAreaDrawSCR.SSD1306_IMG_ROW_End = IndexLayers;
+
+			for (IndexBuffer = PRJ_u8_ZERO; IndexBuffer < SSD1306_ScreanBuffer.ScreanBuffer[IndexLayers].OccurrenceCount; IndexBuffer++)
+			{
+				SetAreaDrawSCR.SSD1306_IMG_Column_Str = SSD1306_ScreanBuffer.ScreanBuffer[IndexLayers].SysCords[IndexBuffer].Column;
+				SetAreaDrawSCR.SSD1306_IMG_Column_End = SSD1306_ScreanBuffer.ScreanBuffer[IndexLayers].SysCords[IndexBuffer].Column;
+				SSD1306_IMG_Draw_IMG_BY_Syst(SetAreaDrawSCR,&SSD1306_ScreanBuffer.ScreanBuffer[IndexLayers].BufferDraw[IndexBuffer],PRJ_u8_ONE);
+
+				//if()
+
+			}
+		}
+	}
+
+
+}
+
+
 /*Adicional functions tools to generate the graphics*/
 
 /*Use the quake arena function*/
@@ -333,7 +400,7 @@ static float Q_rsqrt( float number )
 		x2 = number * 0.5F;
 		y  = number;
 		i  = * ( long * ) &y;                       // evil floating point bit level hacking
-		i  = 0x5f3759df - ( i >> 1 );               //
+		i  = 0x5f3759df - ( i >> 1 );               // what the fuck?
 		y  = * ( float * ) &i;
 		y  = y * ( threehalfs - ( x2 * y * y ) );   // 1st iteration
 		//y  = y * ( threehalfs - ( x2 * y * y ) );   // 2nd iteration, this can be removed

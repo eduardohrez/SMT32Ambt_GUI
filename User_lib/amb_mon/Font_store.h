@@ -316,6 +316,17 @@ extern const uint8_t Dot_UsedType1Temp [] =
 {
 		0x0f,0x0f,0x0f,0x0f,
 };
+/*Double point*/
+extern const uint8_t DoubleDot_UsedType1Hour [] =
+{
+		0x30,0x30,0x30
+};
+
+extern const uint8_t DoubleDot2_UsedType1Hour [] =
+{
+		0x03,0x03,0x03
+};
+
 
 /*------------- Used for create image -------------*/
 

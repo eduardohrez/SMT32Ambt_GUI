@@ -29,6 +29,7 @@
 #define DS3231_MSBofTemp  		((uint8_t)17)
 #define DS3231_LSBofTemp  		((uint8_t)18)
 
+/*Tables*/
 const uint8_t CommandsDS3231[] =
 {
 0x00,  /*FUNCTION Seconds*/
@@ -52,6 +53,9 @@ const uint8_t CommandsDS3231[] =
 0x12   /*FUNCTION LSB of Temp*/
 };
 
+
+/*Declare functions static*/
+
 static ErrorStatus DS3231_ControlConf(bool DefaultCRT,uint8_t SetControl);
 static ErrorStatus DS3231_Getseconds(uint8_t *Seconds);
 static ErrorStatus DS3231_GetMinutes(uint8_t *Minutes);
@@ -60,22 +64,28 @@ static ErrorStatus DS3231_GetDay(uint8_t *Day);
 static ErrorStatus DS3231_GetDate(uint8_t *Date);
 static ErrorStatus DS3231_GetMonth(uint8_t *Month);
 static ErrorStatus DS3231_GetYear(uint8_t *Year);
+static ErrorStatus DS3231_MultDataRead(uint8_t* Buffer,uint8_t StarCMD ,uint8_t NumData);
+static ErrorStatus DS3231_MultDataWrite(uint8_t* Buffer,uint8_t StarCMD ,uint8_t NumData);
 
 static ErrorStatus DS3231_SetHour_HMS(uint8_t Hours,uint8_t Minutes,uint8_t Seconds);
 
+/*Declare variables*/
+static DS3231_StrDateHour DS3231_Time;
 
+/*Implement functions */
 extern void DS3231_Test(void)
 {
 	uint8_t VarbTest;
 	volatile uint8_t buffdesp[8];
 	//DS3231_ControlConf(1,0);
-	DS3231_GetYear(&buffdesp[0] );
-	DS3231_GetMonth(&buffdesp[1] );
-	DS3231_GetDate(&buffdesp[2] );
-	//DS3231_GetDay(&buffdesp[3] );
-	DS3231_GetHours(&buffdesp[4] );
-	DS3231_GetMinutes(&buffdesp[5] );
-	DS3231_Getseconds(&buffdesp[6] );
+	//DS3231_GetYear(buffdesp );
+//	DS3231_GetMonth(&buffdesp[1] );
+//	DS3231_GetDate(&buffdesp[2] );
+//	//DS3231_GetDay(&buffdesp[3] );
+//	DS3231_GetHours(&buffdesp[4] );
+//	DS3231_GetMinutes(&buffdesp[5] );
+	//DS3231_Getseconds(buffdesp );
+	DS3231_MultDataRead(buffdesp,DS3231_Seconds,(DS3231_Year-DS3231_Seconds));
 }
 
 static ErrorStatus DS3231_ControlConf(bool DefaultCRT,uint8_t SetControl)
@@ -103,6 +113,116 @@ static ErrorStatus DS3231_ControlConf(bool DefaultCRT,uint8_t SetControl)
 
 	}
 	return StatusRead;
+}
+
+void DS3231_SetSyncTime(Sync_uart_TimeStruct TimeSync)
+{
+	uint8_t BufferSetData[(DS3231_Year-DS3231_Seconds) + PRJ_u8_ONE];
+	/*Convert to send to DS3231*/
+	BufferSetData[DS3231_Seconds] = ((TimeSync.Seconds / 10) << 4) | ((TimeSync.Seconds % 10) & 0x0F);
+	BufferSetData[DS3231_Minutes] = ((TimeSync.Minutes / 10) << 4) | ((TimeSync.Minutes % 10) & 0x0F);
+	BufferSetData[DS3231_Day] = TimeSync.WeekDay;
+	BufferSetData[DS3231_Date] = ((TimeSync.Days / 10) << 4) | ((TimeSync.Days % 10) & 0x0F);
+	BufferSetData[DS3231_Month_Century] =  ((TimeSync.Days / 10) << 4) | ((TimeSync.Month % 10) & 0x0F);
+	//BufferSetData[DS3231_Month_Century] |=
+	BufferSetData[DS3231_Year] = ((TimeSync.Years / 10) << 4) | ((TimeSync.Years % 10) & 0x0F);
+	/*Set Hour is on 24 hours format*/
+	BufferSetData[DS3231_Hours] = (TimeSync.Hour % 10) & 0x0F ;
+	if(TimeSync.Hour > 9)
+	{
+		BufferSetData[DS3231_Hours] |= (PRJ_u8_ONE << (3 + (TimeSync.Hour / 10)));
+	}
+
+
+	DS3231_MultDataWrite(BufferSetData,DS3231_Seconds,(DS3231_Year-DS3231_Seconds)+ PRJ_u8_ONE);
+}
+
+DS3231_StrDateHour DS3231_GetHour(void)
+{
+	DS3231_StrDateHour TimeRetun;
+	uint8_t BuffData[(DS3231_Year-DS3231_Seconds)+PRJ_u8_ONE];
+
+	if(DS3231_MultDataRead(BuffData,DS3231_Seconds,(DS3231_Year-DS3231_Seconds) + PRJ_u8_ONE) == SUCCESS)
+	{
+		TimeRetun.Seconds = (((BuffData[DS3231_Seconds] & 0xF0) >> 4) * 10) + (BuffData[DS3231_Seconds] & 0x0F);
+		TimeRetun.Minutes = ((BuffData[DS3231_Minutes] >> 4) *10) + (BuffData[DS3231_Minutes] & 0x0F);
+		TimeRetun.Day =  (BuffData[DS3231_Day] & 0x07);
+		TimeRetun.Date = ((BuffData[DS3231_Date] >> 4) *10) + (BuffData[DS3231_Date] & 0x0F);
+		TimeRetun.Month = (((BuffData[DS3231_Month_Century] & 0x10)>> 4) *10) + (BuffData[DS3231_Month_Century] & 0x0F);
+		TimeRetun.Year = ((BuffData[DS3231_Year] >> 4) *10) + (BuffData[DS3231_Year] & 0x0F);
+		/*Check Hour*/
+		if((BuffData[DS3231_Hours] & 0x80) != PRJ_u8_ZERO)
+		{
+			/*is 12 hours enable pm/am*/
+			TimeRetun.Hour = (((BuffData[DS3231_Hours] & 0x10)>> 4) *10) + (BuffData[DS3231_Hours] & 0x0F);
+		}
+		else
+		{
+			TimeRetun.Hour = (((BuffData[DS3231_Hours] & 0x20)>> 5) *20) + (((BuffData[DS3231_Hours] & 0x10)>> 4) *10) + (BuffData[DS3231_Hours] & 0x0F);
+		}
+		DS3231_Time = TimeRetun;
+	}
+	return TimeRetun;
+}
+
+DS3231_StrDateHour DS3231_ReadByStoreTime(void)
+{
+	return DS3231_Time;
+}
+
+uint32_t DS3231_ReadTimeSigleValue(bool GetFormat24h)
+{
+	uint32_t HourRet = PRJ_u8_ZERO;
+
+	HourRet = DS3231_Time.Seconds;
+	HourRet +=  DS3231_Time.Minutes*100;
+
+	if(GetFormat24h || (DS3231_Time.Hour <= 12) )
+	{
+		HourRet +=  DS3231_Time.Hour*10000;
+	}
+	else
+	{
+		HourRet +=  (DS3231_Time.Hour-12)*10000;
+	}
+	return HourRet;
+}
+
+static ErrorStatus DS3231_MultDataRead(uint8_t* Buffer,uint8_t StarCMD ,uint8_t NumData)
+{
+	uint8_t SizeCmd = GLB_Usr_Array_Size_uint8(CommandsDS3231);
+	ErrorStatus StatusReport = ERROR;
+	if((StarCMD <= SizeCmd) && ((StarCMD + NumData) <= SizeCmd))
+	{
+		StarCMD = CommandsDS3231[StarCMD];
+		if(I2C_BaseWrite(DS3231_Address, &StarCMD, DS3231_SizeCMD) == SUCCESS )
+		{
+			StatusReport = I2C_BaseRead(DS3231_Address,Buffer,NumData);
+		}
+
+	}
+	return StatusReport;
+}
+
+static ErrorStatus DS3231_MultDataWrite(uint8_t* Buffer,uint8_t StarCMD ,uint8_t NumData)
+{
+	uint8_t SizeCmd = GLB_Usr_Array_Size_uint8(CommandsDS3231);
+	uint8_t BufferData[NumData + PRJ_u8_ONE];
+	uint8_t Index;
+	ErrorStatus StatusReport = ERROR;
+
+	for (Index = PRJ_u8_ONE; Index < (NumData + PRJ_u8_ONE); Index++)
+	{
+		BufferData[Index ] = *(Buffer + (Index -1));
+	}
+
+	if((StarCMD <= SizeCmd) && ((StarCMD + NumData) <= SizeCmd))
+	{
+		BufferData[PRJ_u8_ZERO] =  CommandsDS3231[StarCMD];
+		NumData++;
+		StatusReport =  I2C_BaseWrite(DS3231_Address, BufferData, NumData);
+	}
+	return StatusReport;
 }
 
 static ErrorStatus DS3231_Getseconds(uint8_t *Seconds)

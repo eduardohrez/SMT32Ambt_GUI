@@ -42,6 +42,7 @@ typedef struct
 }SSD1306_General_Cords;
 
 
+extern void SSD1306Graph_Init(void);
 
 extern void SSD1306Graph_TestFunct(void);
 

@@ -9,7 +9,7 @@
 #define DS3231_LIB_DS3231_COMM_H_
 
 #include "main.h"
-
+#include "Sync_uart.h"
 /*Address DS3231*/
 #define DS3231_Address	((uint8_t)0xd0)
 #define DS3231_SizeCMD	((uint8_t)1)
@@ -112,8 +112,23 @@
 /*FUNCTION LSB of Temp*/
 #define DATA_cm_h12 0xc0
 
-ErrorStatus DS3231_Init(void);
-ErrorStatus DS3231_GetHour(uint32_t *GetHour);
+/*Declare structure for Hour*/
+typedef struct
+{
+	uint8_t Seconds;
+	uint8_t Minutes;
+	uint8_t Hour;
+	uint8_t Day;
+	uint8_t Date;
+	uint8_t Month;
+	uint8_t Year;
+}DS3231_StrDateHour;
+
+extern ErrorStatus DS3231_Init(void);
+extern DS3231_StrDateHour DS3231_GetHour(void);
+extern void DS3231_SetSyncTime(Sync_uart_TimeStruct TimeSync);
+extern DS3231_StrDateHour DS3231_ReadByStoreTime(void);
+extern uint32_t	DS3231_ReadTimeSigleValue(bool GetFormat24h);
 
 extern void DS3231_Test(void);
 
