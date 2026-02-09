@@ -7,6 +7,10 @@
 
 #include "main.h"
 #include "VEML7700.h"
+#include "i2c_base.h"
+
+/*Declare defines */
+#define	 VEML7700CMD_LENGTHBYTES ((uint8_t)2)
 
 typedef enum{
 	RW = PRJ_u8_ZERO,
@@ -33,5 +37,31 @@ const VEML7700_CMD_I2C VEML7700_Registers[] = {
 	    { ((uint8_t)0x7),  VEML7700_CMD_ID, R},
 };
 
+/*Declare functions*/
+static ErrorStatus VEML7700ReadCmd(uint8_t CMD,uint8_t* Buffer);
+static ErrorStatus VEML7700WriteCmd(uint8_t CMD,uint8_t* Buffer);
 
 
+static ErrorStatus VEML7700ReadCmd(uint8_t CMD,uint8_t* Buffer)
+{
+	ErrorStatus StatusError = ERROR;
+	if(CMD < GLB_Usr_Array_Size_uint8(VEML7700_Registers) )
+	{
+		StatusError = I2C_BaseRead(VEML7700_ADDRES, Buffer, VEML7700CMD_LENGTHBYTES);
+	}
+	return StatusError ;
+}
+
+static ErrorStatus VEML7700WriteCmd(uint8_t CMD,uint8_t* Buffer)
+{
+	ErrorStatus StatusError = ERROR;
+	if(CMD < GLB_Usr_Array_Size_uint8(VEML7700_Registers) )
+	{
+		if()
+		{
+
+		}
+		StatusError = I2C_BaseRead(VEML7700_ADDRES, Buffer, VEML7700CMD_LENGTHBYTES);
+	}
+	return StatusError;
+}

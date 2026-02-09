@@ -10,6 +10,9 @@
 
 #include "main.h"
 
+#define VEML7700_ADDRES 	((uint8_t)0x20)
+
+
 /*--------- DEFINES FOR ALS_CONF_0 ---------*/
 #define VEML7700_CMD_ALS_CONF_0  ((uint8_t)0)
 #define VEML7700_MASK_ALS_GAIN ((uint8_t)0x1800)
