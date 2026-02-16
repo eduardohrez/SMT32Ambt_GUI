@@ -45,9 +45,13 @@ static ErrorStatus VEML7700WriteCmd(uint8_t CMD,uint8_t* Buffer);
 static ErrorStatus VEML7700ReadCmd(uint8_t CMD,uint8_t* Buffer)
 {
 	ErrorStatus StatusError = ERROR;
-	if(CMD < GLB_Usr_Array_Size_uint8(VEML7700_Registers) )
+	if( (CMD < GLB_Usr_Array_Size_uint8(VEML7700_Registers)) && (Buffer != NULL) )
 	{
-		StatusError = I2C_BaseRead(VEML7700_ADDRES, Buffer, VEML7700CMD_LENGTHBYTES);
+		if(I2C_BaseWrite(VEML7700_ADDRES, Buffer, VEML7700CMD_LENGTHBYTES) == SUCCESS)
+		{
+			StatusError = I2C_BaseRead(VEML7700_ADDRES, Buffer, VEML7700CMD_LENGTHBYTES);
+		}
+
 	}
 	return StatusError ;
 }
@@ -55,13 +59,10 @@ static ErrorStatus VEML7700ReadCmd(uint8_t CMD,uint8_t* Buffer)
 static ErrorStatus VEML7700WriteCmd(uint8_t CMD,uint8_t* Buffer)
 {
 	ErrorStatus StatusError = ERROR;
-	if(CMD < GLB_Usr_Array_Size_uint8(VEML7700_Registers) )
+	if( (CMD < GLB_Usr_Array_Size_uint8(VEML7700_Registers)) && (Buffer != NULL)   )
 	{
-		if()
-		{
+		StatusError = I2C_BaseWrite(VEML7700_ADDRES, Buffer, VEML7700CMD_LENGTHBYTES);
 
-		}
-		StatusError = I2C_BaseRead(VEML7700_ADDRES, Buffer, VEML7700CMD_LENGTHBYTES);
 	}
 	return StatusError;
 }

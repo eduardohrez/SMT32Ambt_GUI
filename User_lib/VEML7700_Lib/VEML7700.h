@@ -58,5 +58,61 @@
 #define VEML7700_MASK_address_op ((uint8_t)0xff00)
 #define VEML7700_MASK_Device_ID ((uint8_t)0xff)
 
+/*Global Enum*/
+typedef enum
+{
+	G_X1 = PRJ_u8_ZERO,
+	G_X_2,
+	G_X_1_8,
+	G_X_1_4
+}EN_ALS_GAIN;
+
+
+typedef enum
+{
+	IT_25 	= 0b1100,
+	IT_50 	= 0b1000,
+	IT_100 	= 0b0000,
+	IT_200 	= 0b0001,
+	IT_400 	= 0b0010,
+	IT_800 	= 0b0011,
+}EN_ALS_IT;
+
+typedef enum
+{
+	PERS_1 	= PRJ_u8_ZERO,
+	PERS_2,
+	PERS_4,
+	PERS_8,
+}EN_ALS_PERS;
+
+
+typedef enum
+{
+	INT_DIS 	= PRJ_u8_ZERO,
+	INT_ENA,
+}EN_ALS_INT;
+
+typedef enum
+{
+	SD_ON 	= PRJ_u8_ZERO,
+	SD_OFF,
+}EN_ALS_SD;
+/* Global structures */
+
+typedef struct
+{
+	EN_ALS_GAIN ALS_GAIN;
+	EN_ALS_IT   ALS_IT;
+	EN_ALS_PERS ALS_PERS;
+	EN_ALS_INT  ALS_INT;
+	EN_ALS_SD   ALS_SD;
+}St_VEML_CONF;
+
+extern void VEML_INIT(void);
+
+extern void VEML_RUN(void);
+
+extern void VEML_Config(St_VEML_CONF ConfigSens);
 
 #endif /* VEML7700_LIB_VEML7700_H_ */
